@@ -234,6 +234,21 @@ bool dma_fence_match_context(struct dma_fence *fence, u64 context)
 }
 EXPORT_SYMBOL(dma_fence_match_context);
 
+/*
+ * qcom_sync_file's speculative arrays get their fences only when bound and
+ * may signal on any of them: iterate them as a single fence.
+ */
+#define SPEC_FENCE_FLAG_FENCE_ARRAY	0x10
+
+static struct dma_fence_array *to_iterable_array(struct dma_fence *head)
+{
+	struct dma_fence_array *array = to_dma_fence_array(head);
+
+	if (array && test_bit(SPEC_FENCE_FLAG_FENCE_ARRAY, &head->flags))
+		return NULL;
+	return array;
+}
+
 struct dma_fence *dma_fence_array_first(struct dma_fence *head)
 {
 	struct dma_fence_array *array;
@@ -241,7 +256,7 @@ struct dma_fence *dma_fence_array_first(struct dma_fence *head)
 	if (!head)
 		return NULL;
 
-	array = to_dma_fence_array(head);
+	array = to_iterable_array(head);
 	if (!array)
 		return head;
 
@@ -255,7 +270,7 @@ EXPORT_SYMBOL(dma_fence_array_first);
 struct dma_fence *dma_fence_array_next(struct dma_fence *head,
 				       unsigned int index)
 {
-	struct dma_fence_array *array = to_dma_fence_array(head);
+	struct dma_fence_array *array = to_iterable_array(head);
 
 	if (!array || index >= array->num_fences)
 		return NULL;
