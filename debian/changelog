@@ -1,3 +1,17 @@
+linux-galaxyxr (5.10.240.14~26.10.1) stonking; urgency=medium
+
+  * Add the dma-buf DMA_BUF_IOCTL_EXPORT_SYNC_FILE and
+    DMA_BUF_IOCTL_IMPORT_SYNC_FILE ioctls from Linux 6.0, adapted to the
+    exclusive and shared fences of this kernel: Vulkan WSI uses them to
+    synchronize implicitly with the other users of a dma-buf. Also take
+    the fixes from later kernels that imported fences need: poll() and
+    epoll hold the dma-buf and the fence they wait on, and a shared fence
+    replaces only an older fence of its context.
+  * Fences merged by sync_file and dma-buf keep a Qualcomm speculative
+    fence whole: merging an unbound one crashed the kernel.
+
+ -- Stanislav Aleksandrov <lightofmysoul@gmail.com>  Tue, 24 Nov 2026 03:25:23 +0000
+
 linux-galaxyxr (5.10.240.13~26.10.1) stonking; urgency=medium
 
   * linux-image ships only the complete device tree of each board
