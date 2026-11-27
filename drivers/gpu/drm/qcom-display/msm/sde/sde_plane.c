@@ -2115,6 +2115,17 @@ static void sde_plane_cleanup_fb(struct drm_plane *plane,
 
 }
 
+/*
+ * crtc_x is relative to the plane's half of a quad-pipe layout only between the
+ * crtc check and the next duplication of the state.
+ */
+static int _sde_plane_global_crtc_x(struct drm_plane_state *state)
+{
+	int layout_offset = to_sde_plane_state(state)->layout_offset;
+
+	return state->crtc_x + (layout_offset > 0 ? layout_offset : 0);
+}
+
 static void _sde_plane_sspp_atomic_check_mode_changed(struct sde_plane *psde,
 		struct drm_plane_state *state,
 		struct drm_plane_state *old_state)
@@ -2147,7 +2158,7 @@ static void _sde_plane_sspp_atomic_check_mode_changed(struct sde_plane *psde,
 		pstate->dirty |= SDE_PLANE_DIRTY_RECTS;
 	} else if (state->crtc_w != old_state->crtc_w ||
 		   state->crtc_h != old_state->crtc_h ||
-		   state->crtc_x != old_state->crtc_x ||
+		   _sde_plane_global_crtc_x(state) != _sde_plane_global_crtc_x(old_state) ||
 		   state->crtc_y != old_state->crtc_y) {
 		SDE_DEBUG_PLANE(psde, "crtc rect updated\n");
 		pstate->dirty |= SDE_PLANE_DIRTY_RECTS;
