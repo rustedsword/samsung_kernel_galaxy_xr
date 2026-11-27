@@ -1,3 +1,26 @@
+linux-galaxyxr (5.10.240.15~26.10.1) stonking; urgency=medium
+
+  * The camera ICP driver sends the IPE firmware debug level 0 when the
+    first context is acquired: icp_debug_type starts as the debug queue
+    instead of unset. At the level the firmware keeps when it is sent
+    none, a pair of 2368x2560 IPE warps took 0.7 ms longer and the first
+    of them was reported 0.9 ms later. debugfs camera_icp/icp_debug_type
+    and icp_debug_lvl still change it; the firmware's own error lines
+    need icp_debug_lvl 0x18.
+  * The display driver's flush window guard is the msm_drm parameter
+    flush_window_guard_ns, 1000000 as before: with synchronized DPUs a
+    flush later than this before the vblank waits for the next frame.
+    With it at 0 both panels latched commits whose second flush was sent
+    as late as 0.02 ms before the vblank interrupt.
+  * A commit that changes only the buffer no longer reprograms the planes
+    on the right half of a quad-pipe layout, whose position looked
+    changed between a duplicated plane state and the committed one, and
+    no longer rewrites the CSC matrix of the planes it leaves alone: with
+    four NV12 planes per panel the commit worker flushes 0.20 ms after it
+    starts instead of 0.48.
+
+ -- Stanislav Aleksandrov <lightofmysoul@gmail.com>  Fri, 27 Nov 2026 02:29:16 +0000
+
 linux-galaxyxr (5.10.240.14~26.10.1) stonking; urgency=medium
 
   * Add the dma-buf DMA_BUF_IOCTL_EXPORT_SYNC_FILE and
