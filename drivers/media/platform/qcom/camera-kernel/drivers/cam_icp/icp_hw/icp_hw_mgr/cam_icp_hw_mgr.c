@@ -1978,6 +1978,11 @@ static int cam_icp_hw_mgr_create_debugfs_entry(void)
 end:
 	/* Set default hang dump lvl */
 	icp_hw_mgr.icp_fw_dump_lvl = HFI_FW_DUMP_ON_FAILURE;
+	/*
+	 * Makes acquire send icp_dbg_lvl (0): the firmware is slower at the
+	 * level it keeps otherwise.
+	 */
+	icp_hw_mgr.icp_debug_type = HFI_DEBUG_MODE_QUEUE;
 	return rc;
 }
 
