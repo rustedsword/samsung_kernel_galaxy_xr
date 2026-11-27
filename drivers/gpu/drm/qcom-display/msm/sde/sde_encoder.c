@@ -80,6 +80,11 @@
 /* MIN Vsync window before programming flush*/
 #define VSYNC_THRESHOLD_WINDOW_NS 1000000
 
+static unsigned int flush_window_guard_ns = VSYNC_THRESHOLD_WINDOW_NS;
+module_param(flush_window_guard_ns, uint, 0644);
+MODULE_PARM_DESC(flush_window_guard_ns,
+	"With synchronized DPUs, a flush later than this before the vblank waits for the next frame");
+
 /* MAX mem latency for command transfer */
 #define MAX_MEM_LATENCY_NS 200000
 
@@ -267,7 +272,7 @@ static void sde_encoder_set_flush_window_with_skew(struct drm_encoder *drm_enc,
 	struct sde_connector_state *c_state;
 	unsigned long lock_flags;
 	u32 vrefresh, line_time_in_ns, frame_time_in_ns, vtotal;
-	u32 threshold_window_in_ns = VSYNC_THRESHOLD_WINDOW_NS;
+	u32 threshold_window_in_ns;
 
 	sde_enc = to_sde_encoder_virt(drm_enc);
 	phys_enc = sde_enc->cur_master;
@@ -281,6 +286,7 @@ static void sde_encoder_set_flush_window_with_skew(struct drm_encoder *drm_enc,
 	vtotal = cfg->vtotal;
 	line_time_in_ns =  DIV_ROUND_UP(1000000000, vrefresh * vtotal);
 	frame_time_in_ns = DIV_ROUND_UP(1000000000, vrefresh);
+	threshold_window_in_ns = min(READ_ONCE(flush_window_guard_ns), frame_time_in_ns / 2);
 	c_state = to_sde_connector_state(sde_enc->cur_master->connector->state);
 	msm_mode = &c_state->msm_mode;
 
